@@ -306,6 +306,27 @@
     "removeThreshold_one": "Rimuovi {{count}} giorno", "removeThreshold_other": "Rimuovi {{count}} giorni",
     "addThreshold": "Giorni prima", "caThresholds": "Gli avvisi per root e issuer sono fissi a 90, 30, 7 e 1 giorno."
   },
+  "crypto": {
+    "tab": "Crittografia",
+    "keyExchange": "Scambio chiavi post-quantum",
+    "keyExchangeText": "Lo scambio chiavi ibrido ML-KEM protegge le chiavi di sessione HTTPS dal traffico registrato oggi e decifrato in futuro da un computer quantistico.",
+    "status": "Stato", "pqActive": "Attivo", "pqInactive": "Non attivo",
+    "tlsOff": "TLS gestito da un reverse proxy",
+    "tlsOffText": "Conrad è avviato con tls_mode: off, quindi le sue impostazioni di scambio chiavi non si applicano. Configura e verifica lo scambio chiavi ibrido sul proxy.",
+    "effectiveGroups": "Gruppi in uso", "noGroups": "Nessun gruppo utilizzabile: i client non possono connettersi.",
+    "unavailableGroups": "Non disponibili",
+    "unavailableText": "Configurati in tls_key_exchange ma non utilizzabili da questo processo. Controlla GODEBUG (tlsmlkem, tlssecpmlkem) e la modalità FIPS 140-3.",
+    "fips": "Modalità FIPS 140-3", "fipsOn": "Attiva", "fipsOff": "Disattivata",
+    "handshakes": "Handshake dall'avvio", "noHandshakes": "Nessun handshake finora.",
+    "pqShare": "{{pq}} su {{total}} hanno usato lo scambio chiavi post-quantum ({{pct}}%).",
+    "authorities": "Autorità", "authoritiesText": "Chiavi e algoritmi di firma di ogni root e issuer.",
+    "name": "Nome", "key": "Chiave", "signsWith": "Firma con", "signedWith": "Il suo certificato è firmato con {{alg}}", "postQuantum": "Post-quantum",
+    "certificates": "Certificati emessi", "certificatesText": "Certificati validi per algoritmo di chiave.",
+    "noCertificates": "Ancora nessun certificato valido.",
+    "signatures": "Firme post-quantum", "signaturesText": "Certificati ML-DSA o SLH-DSA.",
+    "supported": "Supportate", "notSupported": "Non ancora supportate",
+    "signaturesWhy": "Certificati, CRL e risposte OCSP sono firmati con algoritmi classici. La libreria X.509 di Go, il provider PKCS#11 e i principali client TLS e ACME non supportano ancora i certificati ML-DSA. Nel frattempo preferisci ECDSA P-384 per le nuove autorità e mantieni breve la validità dei certificati: così cambiare algoritmo in futuro significherà solo attendere il prossimo rinnovo."
+  },
   "settings": {
     "description": "Il tuo account, i metodi di accesso e le informazioni di sistema.",
     "profile": "Profilo", "account": "Account", "accountText": "L'unico amministratore di questa istanza di Conrad.",

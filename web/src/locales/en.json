@@ -306,6 +306,27 @@
     "removeThreshold_one": "Remove {{count}} day", "removeThreshold_other": "Remove {{count}} days",
     "addThreshold": "Days before", "caThresholds": "Root and issuer warnings are fixed at 90, 30, 7 and 1 days."
   },
+  "crypto": {
+    "tab": "Cryptography",
+    "keyExchange": "Post-quantum key exchange",
+    "keyExchangeText": "Hybrid ML-KEM key exchange protects HTTPS session keys against traffic recorded today and decrypted by a future quantum computer.",
+    "status": "Status", "pqActive": "Active", "pqInactive": "Not active",
+    "tlsOff": "TLS handled by a reverse proxy",
+    "tlsOffText": "Conrad runs with tls_mode: off, so its key exchange settings don't apply. Configure and verify hybrid key exchange on the proxy.",
+    "effectiveGroups": "Groups in effect", "noGroups": "No usable group: clients cannot connect.",
+    "unavailableGroups": "Unavailable",
+    "unavailableText": "Configured in tls_key_exchange but not usable by this process. Check GODEBUG (tlsmlkem, tlssecpmlkem) and FIPS 140-3 mode.",
+    "fips": "FIPS 140-3 mode", "fipsOn": "On", "fipsOff": "Off",
+    "handshakes": "Handshakes since start", "noHandshakes": "No handshakes yet.",
+    "pqShare": "{{pq}} of {{total}} used post-quantum key exchange ({{pct}}%).",
+    "authorities": "Authorities", "authoritiesText": "Keys and signature algorithms of every root and issuer.",
+    "name": "Name", "key": "Key", "signsWith": "Signs with", "signedWith": "Its certificate is signed with {{alg}}", "postQuantum": "Post-quantum",
+    "certificates": "Issued certificates", "certificatesText": "Valid certificates by key algorithm.",
+    "noCertificates": "No valid certificates yet.",
+    "signatures": "Post-quantum signatures", "signaturesText": "ML-DSA or SLH-DSA certificates.",
+    "supported": "Supported", "notSupported": "Not supported yet",
+    "signaturesWhy": "Certificates, CRLs and OCSP responses are signed with classical algorithms. Go's X.509 library, the PKCS#11 provider and mainstream TLS and ACME clients don't support ML-DSA certificates yet. Until they do, prefer ECDSA P-384 for new authorities and keep certificate lifetimes short, so that changing algorithms later only means waiting for the next renewal."
+  },
   "settings": {
     "description": "Your account, sign-in methods and system information.",
     "profile": "Profile", "account": "Account", "accountText": "The single administrator of this Conrad instance.",
