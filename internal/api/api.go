@@ -34,6 +34,8 @@ type Deps struct {
 	Version  string
 	// OnCAReady is called after the CA is initialized or unlocked (e.g. to install the TLS certificate).
 	OnCAReady func(context.Context)
+	// TLSInventory describes Conrad's own TLS listener (nil when tls_mode is off).
+	TLSInventory func() TLSInventory
 	// Extra lets later milestones (notifications) register routes on the authenticated mux.
 	Extra func(r *Router)
 }
@@ -150,6 +152,7 @@ func (a *API) Handler() http.Handler {
 	r.Auth("GET "+p+"/audit", a.listAudit)
 	r.Auth("GET "+p+"/system/info", a.systemInfo)
 	r.Auth("GET "+p+"/system/backup", a.backup)
+	r.Auth("GET "+p+"/system/crypto", a.cryptoInventory)
 	if a.Extra != nil {
 		a.Extra(r)
 	}

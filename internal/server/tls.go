@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/davidemaggi/conrad/internal/ca"
+	"github.com/davidemaggi/conrad/internal/config"
 	"github.com/davidemaggi/conrad/internal/crypto/signer"
 )
 
@@ -33,15 +34,49 @@ type tlsManager struct {
 	mu   sync.Mutex
 	cert atomic.Pointer[tls.Certificate]
 
+	// groups is the key exchange allowlist (nil means config.DefaultKeyExchange).
+	groups []tls.CurveID
+	stats  kexStats
+
+	effOnce sync.Once
+	eff     []tls.CurveID // see effectiveKeyExchange
+
 	warnOnce sync.Once
 }
 
+func (m *tlsManager) keyExchange() []tls.CurveID {
+	if len(m.groups) == 0 {
+		return config.DefaultKeyExchange
+	}
+	return m.groups
+}
+
 func (m *tlsManager) config() *tls.Config {
+	groups := m.keyExchange()
+	minVersion := uint16(tls.VersionTLS12)
+	// Hybrid groups exist only in TLS 1.3. Without a classical group a
+	// TLS 1.2 handshake cannot succeed, so refuse TLS 1.2 up front.
+	if !slices.ContainsFunc(groups, func(g tls.CurveID) bool { return !config.IsPostQuantumKeyExchange(g) }) {
+		minVersion = tls.VersionTLS13
+	}
 	return &tls.Config{
-		MinVersion: tls.VersionTLS12,
-		NextProtos: []string{"h2", "http/1.1"},
+		MinVersion: minVersion,
+		// Allowlist of key exchange groups. crypto/tls ignores the order:
+		// it always selects a hybrid ML-KEM group when the client supports
+		// one (TLS 1.3 only), then falls back to classical ECDHE. Pinning the
+		// set keeps it stable across Go upgrades. GODEBUG=tlsmlkem=0 (or
+		// tlssecpmlkem=0) still removes the hybrids, and FIPS 140-3 mode
+		// drops X25519: see effectiveKeyExchange.
+		CurvePreferences: slices.Clone(groups),
+		NextProtos:       []string{"h2", "http/1.1"},
 		GetCertificate: func(*tls.ClientHelloInfo) (*tls.Certificate, error) {
 			return m.cert.Load(), nil
+		},
+		// Called on every server handshake (full or resumed) once the key
+		// exchange is fixed; used only to count negotiated groups.
+		VerifyConnection: func(cs tls.ConnectionState) error {
+			m.stats.record(cs.CurveID)
+			return nil
 		},
 	}
 }

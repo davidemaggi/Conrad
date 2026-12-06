@@ -72,7 +72,12 @@ func New(cfg *config.Config, log *slog.Logger, version string) (*Server, error) 
 	s.Audit = audit.New(st, log)
 	s.Notify = notify.New(st, s.BaseURL, log)
 	s.Audit.OnRecord = s.Notify.FromAudit
-	s.tls = tlsManager{s: s, dir: cfg.DataDir + "/tls"}
+	groups, err := cfg.KeyExchangeGroups()
+	if err != nil {
+		st.Close()
+		return nil, err
+	}
+	s.tls = tlsManager{s: s, dir: cfg.DataDir + "/tls", groups: groups}
 
 	v := &challenge.Validator{HTTPPort: cfg.ChallengePorts.HTTP, TLSPort: cfg.ChallengePorts.TLS, Resolvers: cfg.DNSResolvers}
 	s.ACME = acme.New(s.CA, v, s.BaseURL, log)
@@ -95,8 +100,13 @@ func New(cfg *config.Config, log *slog.Logger, version string) (*Server, error) 
 		s.Setup = api.NewSetupToken()
 	}
 	secure := cfg.TLSMode == config.TLSSelf || strings.HasPrefix(s.BaseURL, "https://")
+	var tlsInventory func() api.TLSInventory
+	if cfg.TLSMode == config.TLSSelf {
+		tlsInventory = s.tls.inventory
+	}
 	s.API = api.New(api.Deps{
-		Store: st, CA: s.CA, Sessions: auth.NewSessions(st, secure),
+		TLSInventory: tlsInventory,
+		Store:        st, CA: s.CA, Sessions: auth.NewSessions(st, secure),
 		OIDC:  auth.NewOIDC(st, s.BaseURL+"/api/v1/auth/oidc/callback"),
 		Audit: s.Audit, Notifier: s.Notify, Log: log, Setup: s.Setup, BaseURL: s.BaseURL, DataDir: cfg.DataDir, Version: version,
 		OnCAReady: func(ctx context.Context) { s.tls.refresh(ctx, true) },
@@ -244,6 +254,7 @@ func (s *Server) Run(ctx context.Context) error {
 			var err error
 			if i == 0 && s.Cfg.TLSMode == config.TLSSelf {
 				srv.TLSConfig = s.tls.config()
+				s.tls.logKeyExchange()
 				s.Log.Info("listening (https)", "addr", srv.Addr, "url", s.BaseURL)
 				err = srv.ListenAndServeTLS("", "")
 			} else {

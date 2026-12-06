@@ -252,3 +252,23 @@ func (s *Store) CountByIssuer(ctx context.Context) (map[string]int, error) {
 	}
 	return out, rows.Err()
 }
+
+// CountByKeyAlgorithm returns valid, unexpired certificate counts keyed by
+// subject key algorithm (the crypto inventory).
+func (s *Store) CountByKeyAlgorithm(ctx context.Context) (map[string]int, error) {
+	rows, err := s.DB.QueryContext(ctx, `SELECT key_algorithm, COUNT(*) FROM certificates WHERE status='valid' AND not_after > ? GROUP BY key_algorithm`, s.now().Unix())
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]int{}
+	for rows.Next() {
+		var alg string
+		var n int
+		if err := rows.Scan(&alg, &n); err != nil {
+			return nil, err
+		}
+		out[alg] = n
+	}
+	return out, rows.Err()
+}
