@@ -18,6 +18,7 @@ import { Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/u
 import { CopyButton, ErrorAlert, KV, LoadingRows, PageHeader, Section } from "@/components/common";
 import { cn, fmtDate } from "@/lib/utils";
 import { useTitle } from "@/App";
+import { CryptoTab } from "@/pages/CryptoInventory";
 
 function Profile({ me }: { me: Me }) {
   const { t, i18n } = useTranslation();
@@ -212,11 +213,13 @@ export default function Settings({ me }: { me?: Me }) {
           <TabsTrigger value="profile">{t("settings.profile")}</TabsTrigger>
           {me?.method === "password" || !me ? <TabsTrigger value="password">{t("settings.password")}</TabsTrigger> : null}
           <TabsTrigger value="auth">{t("settings.authentication")}</TabsTrigger>
+          <TabsTrigger value="crypto">{t("crypto.tab")}</TabsTrigger>
           <TabsTrigger value="system">{t("settings.system")}</TabsTrigger>
         </TabsList>
         <TabsContent value="profile">{me ? <Profile me={me} /> : <LoadingRows />}</TabsContent>
         <TabsContent value="password"><Password /></TabsContent>
         <TabsContent value="auth"><AuthTab /></TabsContent>
+        <TabsContent value="crypto"><CryptoTab /></TabsContent>
         <TabsContent value="system"><SystemTab /></TabsContent>
       </Tabs>
     </>

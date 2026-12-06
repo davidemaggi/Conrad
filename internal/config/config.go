@@ -30,6 +30,9 @@ type Config struct {
 	HTTPAddr    string   `yaml:"http_addr"`
 	TLSMode     TLSMode  `yaml:"tls_mode"`
 	Hostnames   []string `yaml:"hostnames"`
+	// TLSKeyExchange restricts the key exchange groups of Conrad's own TLS
+	// listener (IANA names). Empty means DefaultKeyExchange.
+	TLSKeyExchange []string `yaml:"tls_key_exchange"`
 
 	CAPassphrase     string `yaml:"-"`
 	CAPassphraseFile string `yaml:"ca_passphrase_file"`
@@ -110,6 +113,11 @@ func (c *Config) applyEnv(get func(string) string) {
 	if hosts != "" {
 		c.Hostnames = splitList(hosts)
 	}
+	var kex string
+	set(&kex, "TLS_KEY_EXCHANGE")
+	if kex != "" {
+		c.TLSKeyExchange = splitList(kex)
+	}
 	set(&resolvers, "DNS_RESOLVERS")
 	if resolvers != "" {
 		c.DNSResolvers = splitList(resolvers)
@@ -154,6 +162,9 @@ func (c *Config) Validate() error {
 	}
 	if c.TLSMode != TLSSelf && c.TLSMode != TLSOff {
 		errs = append(errs, fmt.Errorf("tls_mode must be %q or %q", TLSSelf, TLSOff))
+	}
+	if _, err := c.KeyExchangeGroups(); err != nil {
+		errs = append(errs, err)
 	}
 	if c.ExternalURL != "" {
 		u, err := url.Parse(c.ExternalURL)

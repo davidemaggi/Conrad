@@ -180,6 +180,34 @@ export interface SystemInfo {
   caLocked: boolean;
 }
 
+export interface CryptoAuthority {
+  id: string;
+  name: string;
+  kind: string;
+  status: string;
+  notAfter: string;
+  keyAlgorithm: string;
+  signsWith: string;
+  signedWith: string;
+  postQuantum: boolean;
+}
+
+// GET /system/crypto. Lists are null when TLS is off (Go nil slices).
+export interface CryptoInventory {
+  tls: {
+    mode: "self" | "off";
+    configuredKeyExchange: string[] | null;
+    effectiveKeyExchange: string[] | null;
+    postQuantumKeyExchange: boolean;
+    handshakesByKeyExchange: Record<string, number> | null;
+  };
+  fips140: boolean;
+  keyProvider: string;
+  authorities: CryptoAuthority[];
+  certificates: { activeByKeyAlgorithm: Record<string, number> | null };
+  postQuantumSignatures: { supported: boolean; status: string };
+}
+
 export const KEY_TYPES = ["ecdsa-p256", "ecdsa-p384", "rsa-2048", "rsa-3072", "rsa-4096", "ed25519"] as const;
 export const CA_ALGORITHMS = ["ecdsa-p256", "ecdsa-p384", "rsa-2048", "rsa-3072", "rsa-4096"] as const;
 export const CHALLENGES = ["http-01", "dns-01", "tls-alpn-01"] as const;
